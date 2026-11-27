@@ -17,18 +17,22 @@ import { caseStudies } from '../data/profile';
             <p class="summary">{study.summary}</p>
           </header>
 
-          <figure class="chain">
-            <figcaption class="mono">Dependency chain</figcaption>
+          <figure class="chain" data-chain-stepper>
+            <figcaption class="mono">Dependency chain <span class="chain-hint">· click a node to highlight related phases</span></figcaption>
             <ol class="mono">
-              {study.chain.map((step) => (
-                <li>{step}</li>
+              {study.chain.map((step, index) => (
+                <li>
+                  <button type="button" class="chain-node" data-chain-step={index} aria-pressed={index === study.chain.length - 1 ? 'true' : 'false'}>
+                    {step}
+                  </button>
+                </li>
               ))}
             </ol>
           </figure>
 
-          <dl class="steps">
-            {study.sections.map(({ heading, body }) => (
-              <div>
+          <dl class="steps" data-chain-phases>
+            {study.sections.map(({ heading, body }, index) => (
+              <div data-phase-index={index}>
                 <dt class="mono">{heading}</dt>
                 <dd>{body}</dd>
               </div>
@@ -79,6 +83,12 @@ import { caseStudies } from '../data/profile';
     color: var(--muted);
     margin-bottom: 10px;
   }
+  .chain-hint {
+    opacity: 0.75;
+  }
+  :global(html:not(.js)) .chain-hint {
+    display: none;
+  }
   .chain ol {
     display: flex;
     flex-wrap: wrap;
@@ -90,20 +100,32 @@ import { caseStudies } from '../data/profile';
   }
   .chain li {
     position: relative;
-    padding: 6px 10px;
+  }
+  .chain-node {
+    padding: 7px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 7px;
     background: var(--panel-2);
     color: var(--text-2);
+    cursor: pointer;
+    transition: border-color 180ms, color 180ms, background 180ms, box-shadow 180ms;
   }
-  .chain li:last-child {
+  .chain-node:hover {
     border-color: var(--amber);
     color: var(--text);
+  }
+  .chain-node[aria-pressed='true'] {
+    border-color: var(--amber);
+    background: rgb(var(--accent-rgb) / 0.14);
+    color: var(--text);
+    box-shadow: 0 0 18px -6px rgb(var(--accent-rgb) / 0.55);
   }
   .chain li + li::before {
     content: '→';
     position: absolute;
     left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--muted);
   }
   .chain li + li {
@@ -117,13 +139,22 @@ import { caseStudies } from '../data/profile';
     display: grid;
     grid-template-columns: 160px minmax(0, 1fr);
     gap: 24px;
-    padding: 16px 0;
+    padding: 16px 12px;
+    margin: 0 -12px;
+    border-radius: 8px;
     border-bottom: 1px solid var(--line);
+    transition: background 200ms ease, border-color 200ms ease;
+  }
+  .steps > div.is-focused {
+    background: rgb(var(--accent-rgb) / 0.08);
   }
   .steps dt {
     font-size: 13px;
     color: var(--attr);
     padding-top: 2px;
+  }
+  .steps > div.is-focused dt {
+    color: var(--amber);
   }
   .steps dd {
     margin: 0;
@@ -143,3 +174,32 @@ import { caseStudies } from '../data/profile';
     }
   }
 </style>
+
+<script>
+  // Map each chain node to the case-study phase indices it relates to.
+  const phaseMap: Record<number, number[]> = {
+    0: [0, 4], // Next.js upgrade → Problem & Outcome
+    1: [1], // newer React → Discovery
+    2: [2, 3], // Material UI v4 → v5 → Decision & My contribution
+  };
+
+  for (const stepper of document.querySelectorAll<HTMLElement>('[data-chain-stepper]')) {
+    const article = stepper.closest('article');
+    const nodes = [...stepper.querySelectorAll<HTMLButtonElement>('[data-chain-step]')];
+    const phases = [...(article?.querySelectorAll<HTMLElement>('[data-phase-index]') ?? [])];
+
+    const highlight = (stepIndex: number) => {
+      nodes.forEach((btn, idx) => btn.setAttribute('aria-pressed', String(idx === stepIndex)));
+      const targets = new Set(phaseMap[stepIndex] ?? []);
+      phases.forEach((row) => {
+        row.classList.toggle('is-focused', targets.has(Number(row.dataset.phaseIndex)));
+      });
+    };
+
+    nodes.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        highlight(Number(btn.dataset.chainStep));
+      }),
+    );
+  }
+</script>

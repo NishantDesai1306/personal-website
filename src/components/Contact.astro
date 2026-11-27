@@ -10,14 +10,19 @@ const links = [
 
 // Easter-egg console replies, derived from the same data as the page.
 const replies = {
-  help: 'Available: email, links, skills, resume, hire(), inspect, clear',
+  help: 'Available: whoami, email, links, skills, resume, hire(), theme, gravity, ripple, ai, inspect, clear',
+  whoami: `"${profile.name} — ${profile.role} (${profile.yearsOfExperience} yrs · ${profile.country})"`,
   email: `"${profile.email}"`,
   links: JSON.stringify(Object.fromEntries(links.map(({ key, href }) => [key, href]))),
   skills: JSON.stringify(skills),
   resume: `Opening ${profile.resume}…`,
   'hire()': 'Promise { <pending> } → opening your mail client…',
   inspect: 'Layout overlay toggled. Psst: ↑↑↓↓←→←→BA works too.',
+  ripple: '✦ Kinetic shockwave dispatched across the canvas.',
+  ai: 'Opening AI / Agent view (/llms.txt + Schema.org JSON-LD)…',
 };
+
+const quickCommands = ['help', 'whoami', 'theme', 'gravity', 'ripple', 'ai', 'inspect', 'clear'];
 ---
 
 <section class="section last" id="contact-me" tabindex="-1" aria-labelledby="contact-title">
@@ -38,13 +43,19 @@ const replies = {
     </div>
 
     <div class="console panel mono" data-console data-replies={JSON.stringify(replies)} data-email={profile.email} data-resume={profile.resume}>
+      <div class="console-pills" data-console-pills hidden>
+        <span class="pills-label">try:</span>
+        {quickCommands.map((cmd) => (
+          <button type="button" class="pill" data-console-cmd={cmd}>{cmd}</button>
+        ))}
+      </div>
       <div data-console-log>
         <div class="console-in">nishant.email</div>
         <div class="console-out">"<a href={`mailto:${profile.email}`}>{profile.email}</a>"</div>
       </div>
       <form class="prompt" data-console-form hidden>
         <label for="console-input"><span aria-hidden="true">›</span><span class="visually-hidden">Console command</span></label>
-        <input id="console-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder='try "help"' />
+        <input id="console-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder='try "help", "theme", "ripple" or Tab to autocomplete' />
       </form>
     </div>
   </div>
@@ -68,11 +79,40 @@ const replies = {
   }
   .console {
     margin-top: 40px;
-    padding: 22px 24px;
-    background: #08090a;
-    font-size: 14.5px;
+    padding: 20px 24px 22px;
+    background: rgb(6 8 12 / 0.92);
+    font-size: 14px;
     line-height: 1.9;
     overflow-wrap: anywhere;
+  }
+  .console-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pills-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 150ms, color 150ms, background 150ms;
+  }
+  .pill:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgb(var(--accent-rgb) / 0.1);
   }
   .console :global(.console-in) {
     color: var(--muted);
@@ -101,7 +141,7 @@ const replies = {
     color: var(--amber);
   }
   .prompt input {
-    font-size: 16px;
+    font-size: 15px;
     flex: 1;
     min-width: 0;
     min-height: 40px;
@@ -116,21 +156,39 @@ const replies = {
 
 <script>
   import { createConsole } from '../scripts/console';
+  import { FIELD_MODE_EVENT, FIELD_RIPPLE_EVENT } from '../scripts/cursor-field';
+  import { ACCENT_META, cycleAccent } from '../scripts/theme';
 
   const root = document.querySelector<HTMLElement>('[data-console]');
   const form = root?.querySelector<HTMLFormElement>('[data-console-form]');
+  const pills = root?.querySelector<HTMLElement>('[data-console-pills]');
   if (root && form) {
     const { email = '', resume = '/' } = root.dataset;
     createConsole(form, {
       replies: JSON.parse(root.dataset.replies ?? '{}'),
+      dynamicReplies: {
+        theme: () => {
+          const next = cycleAccent();
+          return `Accent switched → ${next} (${ACCENT_META[next].hex})`;
+        },
+        gravity: () => {
+          const isGravity = document.documentElement.dataset.fieldMode === 'gravity';
+          const next = isGravity ? 'constellation' : 'gravity';
+          window.dispatchEvent(new CustomEvent(FIELD_MODE_EVENT, { detail: { mode: next } }));
+          return `Cursor field physics → ${next}`;
+        },
+      },
       actions: {
         resume: () => window.open(resume, '_blank', 'noopener'),
         'hire()': () => (location.href = `mailto:${email}`),
         // Handled by src/scripts/layout-debug.ts; an event avoids a shared JS chunk.
         inspect: () => document.dispatchEvent(new Event('layout-debug:toggle')),
+        ripple: () => window.dispatchEvent(new CustomEvent(FIELD_RIPPLE_EVENT, { detail: { rings: 3 } })),
+        ai: () => document.dispatchEvent(new Event('ai-drawer:open')),
       },
     });
-    // The prompt only works with JavaScript, so reveal it here.
+    // The prompt and quick-command pills only work with JavaScript, so reveal them here.
     form.hidden = false;
+    if (pills) pills.hidden = false;
   }
 </script>

@@ -23,44 +23,125 @@ import { profile } from '../data/profile';
     <p class="tag mono close" aria-hidden="true">&lt;/<span class="t">developer</span>&gt;</p>
   </div>
 
-  <figure class="inspect panel" data-pointer-card>
-    <div class="inspect-head mono" aria-hidden="true">
-      <span class="on">Styles</span><span>Computed</span><span>Layout</span>
+  <figure class="inspect panel" data-pointer-card data-hero-inspector>
+    <div class="inspect-head mono" role="tablist" aria-label="Live DevTools Inspector">
+      <button type="button" role="tab" aria-selected="true" aria-controls="inspector-styles" id="tab-styles" data-inspector-tab="styles">Styles</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="inspector-computed" id="tab-computed" tabindex="-1" data-inspector-tab="computed">Computed</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="inspector-layout" id="tab-layout" tabindex="-1" data-inspector-tab="layout">Layout</button>
+      <span class="live-pill" aria-hidden="true"><i class="pulse"></i>live</span>
     </div>
-    <div class="photo">
-      <span class="dim mono" aria-hidden="true">img.nishant {profile.photo.width} × {profile.photo.height}</span>
-      <Image
-        src={owner}
-        alt={`Portrait of ${profile.name}`}
-        widths={[280, 420]}
-        sizes="(max-width: 900px) 280px, 420px"
-        loading="eager"
-        fetchpriority="high"
-      />
+
+    <div id="inspector-styles" role="tabpanel" aria-labelledby="tab-styles" data-inspector-panel="styles">
+      <div class="photo" data-hero-photo data-filter="natural">
+        <span class="dim mono" aria-hidden="true">img.nishant {profile.photo.width} × {profile.photo.height}</span>
+        <Image
+          src={owner}
+          alt={`Portrait of ${profile.name}`}
+          widths={[280, 420]}
+          sizes="(max-width: 900px) 280px, 420px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <figcaption class="props mono">
+        <div><b>experience</b>: <i>{profile.yearsOfExperience} years</i>;</div>
+        <div><b>stack</b>: <i>next.js, react, material-ui</i>;</div>
+        <div><b>focus</b>: <i>architecture, migrations, performance</i>;</div>
+      </figcaption>
+
+      <div class="live-rules mono" aria-label="Interactive page styles">
+        <div class="rule-head">
+          <span class="selector">:root</span> <span class="brace">{'{'}</span>
+          <span class="rule-hint">click values to play</span>
+        </div>
+        <div class="rule-row">
+          <span class="prop-name">--accent</span>:
+          <button type="button" class="token-btn" data-accent-cycle aria-label="Cycle accent color">amber</button>;
+          <span class="swatches" role="group" aria-label="Pick accent color">
+            <button type="button" class="swatch" data-accent-pick="amber" style="--sw:#f5a524" aria-label="Amber accent" aria-pressed="true"></button>
+            <button type="button" class="swatch" data-accent-pick="cyan" style="--sw:#38bdf8" aria-label="Cyan accent" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-accent-pick="emerald" style="--sw:#34d399" aria-label="Emerald accent" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-accent-pick="violet" style="--sw:#a78bfa" aria-label="Violet accent" aria-pressed="false"></button>
+            <button type="button" class="swatch" data-accent-pick="rose" style="--sw:#fb7185" aria-label="Rose accent" aria-pressed="false"></button>
+          </span>
+        </div>
+        <div class="rule-row">
+          <span class="prop-name">filter</span>:
+          <button type="button" class="token-btn" data-filter-cycle aria-label="Cycle portrait optical filter">natural</button>;
+        </div>
+        <div class="rule-row">
+          <span class="prop-name">--lens-mode</span>:
+          <button type="button" class="token-btn" data-physics-cycle aria-label="Cycle optical lens mode">gravity</button>;
+        </div>
+        <label class="rule-row rule-check">
+          <input type="checkbox" data-blueprint-toggle />
+          <span class="prop-name">layout-blueprint</span>: <span class="val-muted">8px grid</span>;
+        </label>
+        <div class="rule-foot"><span class="brace">{'}'}</span></div>
+      </div>
     </div>
-    <figcaption class="props mono">
-      <div><b>experience</b>: <i>{profile.yearsOfExperience} years</i>;</div>
-      <div><b>stack</b>: <i>next.js, react, material-ui</i>;</div>
-      <div><b>focus</b>: <i>architecture, migrations, performance</i>;</div>
-    </figcaption>
+
+    <div id="inspector-computed" role="tabpanel" aria-labelledby="tab-computed" data-inspector-panel="computed" hidden>
+      <div class="computed-body mono">
+        <p class="sub-label">CSS Box Model — hover a layer</p>
+        <div class="box-layer box-margin" tabindex="0" data-box-layer="margin">
+          <span>margin</span>
+          <div class="box-layer box-border" tabindex="0" data-box-layer="border">
+            <span>border</span>
+            <div class="box-layer box-padding" tabindex="0" data-box-layer="padding">
+              <span>padding</span>
+              <div class="box-layer box-content" tabindex="0" data-box-layer="content">
+                {profile.photo.width} × {profile.photo.height}
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="box-readout" data-box-readout>Hover or focus any box-model ring to inspect its computed rule.</p>
+        <dl class="telemetry">
+          <div><dt>viewport</dt><dd data-telemetry-viewport>—</dd></div>
+          <div><dt>pointer</dt><dd data-telemetry-pointer>move mouse</dd></div>
+          <div><dt>accent</dt><dd data-telemetry-accent>amber (#f5a524)</dd></div>
+          <div><dt>ai-index</dt><dd><a href="/llms.txt">/llms.txt · 200 OK</a></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div id="inspector-layout" role="tabpanel" aria-labelledby="tab-layout" data-inspector-panel="layout" hidden>
+      <div class="layout-body mono">
+        <p class="sub-label">Caustic lens optics</p>
+        <div class="mode-group" role="group" aria-label="Optical lens mode">
+          <button type="button" class="mode-btn" data-mode-pick="gravity" aria-pressed="true">Gravity</button>
+          <button type="button" class="mode-btn" data-mode-pick="repel" aria-pressed="false">Repel</button>
+          <button type="button" class="mode-btn" data-mode-pick="constellation" aria-pressed="false">Constellation</button>
+        </div>
+        <p class="layout-copy">
+          Move to bend light rays into caustics, click to send a potential wave, or hold &amp; drag to charge the lens and leave ghost lenses behind.
+        </p>
+        <div class="toy-actions">
+          <button type="button" class="toy-btn primary" data-shockwave-btn>✦ Pulse shockwave</button>
+          <button type="button" class="toy-btn" data-blueprint-btn aria-pressed="false">⊞ 8px blueprint</button>
+        </div>
+        <p class="easter-hint">Tip: type <kbd>inspect</kbd> or the Konami code anywhere on the page.</p>
+      </div>
+    </div>
   </figure>
 </section>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.25fr 1fr;
     gap: 56px;
     align-items: center;
-    padding-top: 80px;
-    padding-bottom: 96px;
+    padding-top: 76px;
+    padding-bottom: 92px;
     border-bottom: 1px solid var(--line);
   }
   .hero:focus {
     outline: none;
   }
   .tag {
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--muted);
     overflow-wrap: anywhere;
   }
@@ -77,25 +158,29 @@ import { profile } from '../data/profile';
     margin-top: 28px;
   }
   .hello {
-    margin-top: 28px;
+    margin-top: 26px;
     font: 500 15px var(--mono);
     color: var(--text-2);
   }
   h1 {
-    font: 700 clamp(52px, 8vw, 104px)/0.95 var(--sans);
-    letter-spacing: -0.05em;
+    font: 700 clamp(52px, 8vw, 102px)/0.94 var(--sans);
+    letter-spacing: -0.052em;
     margin: 6px 0 20px;
+    background: linear-gradient(135deg, #ffffff 18%, #d7e2f2 62%, rgb(var(--accent-rgb) / 0.92) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .title {
     display: inline;
     font: 600 clamp(20px, 2.2vw, 26px)/1.35 var(--sans);
-    letter-spacing: -0.01em;
-    background: linear-gradient(transparent 60%, rgb(255 178 36 / 0.3) 60%);
+    letter-spacing: -0.015em;
+    background: linear-gradient(transparent 62%, rgb(var(--accent-rgb) / 0.28) 62%);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
   .intro {
-    margin-top: 20px;
+    margin-top: 22px;
     font-size: 18px;
     color: var(--text-2);
     max-width: 52ch;
@@ -108,53 +193,113 @@ import { profile } from '../data/profile';
   }
   .inspect {
     overflow: hidden;
-    max-width: 440px;
+    max-width: 452px;
     justify-self: end;
     width: 100%;
   }
   .inspect-head {
     display: flex;
-    gap: 6px;
-    padding: 12px 14px;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--line);
     font-size: 12px;
     color: var(--muted);
+    background: rgb(255 255 255 / 0.02);
   }
-  .inspect-head span {
-    padding: 2px 8px;
-    border-radius: 4px;
+  .inspect-head button {
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 150ms, background 150ms, border-color 150ms;
   }
-  .inspect-head .on {
-    background: var(--panel-2);
+  .inspect-head button:hover {
     color: var(--text);
+  }
+  .inspect-head button[aria-selected='true'] {
+    background: var(--panel-2);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .live-pill {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--good);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(52 211 153 / 0.1);
+    border: 1px solid rgb(52 211 153 / 0.25);
+  }
+  .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--good);
+    animation: live-pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
   }
   .photo {
     position: relative;
-    margin: 36px 22px 18px;
-    outline: 1px dashed rgb(124 196 255 / 0.6);
+    margin: 34px 22px 16px;
+    outline: 1px dashed rgb(86 194 255 / 0.55);
     outline-offset: 6px;
+    border-radius: 8px;
   }
   .photo img {
     width: 100%;
     aspect-ratio: 7 / 8;
     object-fit: cover;
     object-position: top;
-    border-radius: 6px;
+    border-radius: 8px;
+    transition: filter 260ms ease;
+  }
+  .photo[data-filter='duotone'] img {
+    filter: contrast(1.18) saturate(0.25) sepia(0.85) hue-rotate(15deg) brightness(0.95);
+  }
+  .photo[data-filter='blueprint'] img {
+    filter: grayscale(1) contrast(1.35) brightness(0.85) sepia(1) hue-rotate(175deg) saturate(3.2);
+  }
+  .photo[data-filter='crt'] img {
+    filter: contrast(1.2) saturate(1.35);
+  }
+  .photo[data-filter='crt']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgb(0 0 0 / 0.28) 3px,
+      rgb(0 0 0 / 0.28) 4px
+    );
   }
   .dim {
     position: absolute;
     left: -6px;
-    top: -30px;
+    top: -28px;
     background: var(--tag);
     color: #06121d;
     font-size: 11px;
-    padding: 3px 7px;
-    border-radius: 3px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
   }
   .props {
-    padding: 4px 22px 20px;
+    padding: 4px 22px 14px;
     font-size: 12.5px;
-    line-height: 1.9;
+    line-height: 1.85;
     color: var(--muted);
   }
   .props b {
@@ -165,10 +310,261 @@ import { profile } from '../data/profile';
     color: var(--amber);
     font-style: normal;
   }
+  /* Live DevTools CSS rule editor inside the hero card */
+  .live-rules {
+    display: none;
+    border-top: 1px solid var(--line);
+    padding: 12px 18px 14px;
+    background: rgb(7 9 13 / 0.55);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .inspect.is-live .live-rules {
+    display: block;
+  }
+  .rule-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .selector {
+    color: var(--tag);
+  }
+  .brace {
+    color: var(--muted);
+  }
+  .rule-hint {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .rule-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 14px;
+    color: var(--muted);
+  }
+  .prop-name {
+    color: var(--attr);
+  }
+  .token-btn {
+    border: 1px dashed rgb(var(--accent-rgb) / 0.55);
+    border-radius: 4px;
+    background: rgb(var(--accent-rgb) / 0.1);
+    color: var(--amber);
+    padding: 1px 7px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background 150ms, border-color 150ms;
+  }
+  .token-btn:hover {
+    background: rgb(var(--accent-rgb) / 0.2);
+    border-color: var(--amber);
+  }
+  .swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 4px;
+  }
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: var(--sw);
+    cursor: pointer;
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .swatch:hover {
+    transform: scale(1.18);
+  }
+  .swatch[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--sw);
+  }
+  .rule-check {
+    cursor: pointer;
+  }
+  .rule-check input {
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .val-muted {
+    color: var(--text-2);
+  }
+
+  /* Computed tab: interactive CSS Box Model + telemetry */
+  .computed-body,
+  .layout-body {
+    padding: 18px 20px 20px;
+    font-size: 12px;
+  }
+  .sub-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .box-layer {
+    padding: 10px 12px 12px;
+    border-radius: 8px;
+    border: 1px dashed;
+    text-align: center;
+    transition: transform 150ms ease, background 150ms ease;
+    cursor: default;
+  }
+  .box-layer > span {
+    display: block;
+    font-size: 10px;
+    text-align: left;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+  .box-margin {
+    border-color: rgb(var(--accent-rgb) / 0.5);
+    background: rgb(var(--accent-rgb) / 0.08);
+    color: var(--amber);
+  }
+  .box-border {
+    border-color: rgb(183 148 255 / 0.5);
+    background: rgb(183 148 255 / 0.09);
+    color: var(--attr);
+  }
+  .box-padding {
+    border-color: rgb(52 211 153 / 0.5);
+    background: rgb(52 211 153 / 0.09);
+    color: var(--good);
+  }
+  .box-content {
+    border-style: solid;
+    border-color: rgb(86 194 255 / 0.6);
+    background: rgb(86 194 255 / 0.14);
+    color: var(--tag);
+    padding: 16px 8px;
+    font-weight: 600;
+  }
+  .box-readout {
+    margin-top: 12px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgb(7 9 13 / 0.65);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .telemetry {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .telemetry > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .telemetry dt {
+    color: var(--muted);
+  }
+  .telemetry dd {
+    color: var(--text);
+  }
+  .telemetry a {
+    color: var(--good);
+    text-decoration: none;
+  }
+  .telemetry a:hover {
+    text-decoration: underline;
+  }
+
+  /* Layout tab: physics playground */
+  .mode-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .mode-btn {
+    padding: 9px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text-2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 150ms, color 150ms, background 150ms;
+  }
+  .mode-btn:hover {
+    border-color: var(--amber);
+    color: var(--text);
+  }
+  .mode-btn[aria-pressed='true'] {
+    border-color: var(--amber);
+    background: rgb(var(--accent-rgb) / 0.14);
+    color: var(--amber);
+  }
+  .layout-copy {
+    margin-top: 14px;
+    color: var(--text-2);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .toy-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .toy-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 150ms, background 150ms, transform 150ms;
+  }
+  .toy-btn:hover {
+    border-color: var(--amber);
+    transform: translateY(-1px);
+  }
+  .toy-btn.primary {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #090b10;
+    font-weight: 600;
+  }
+  .toy-btn[aria-pressed='true'] {
+    border-color: var(--tag);
+    color: var(--tag);
+    background: rgb(86 194 255 / 0.12);
+  }
+  .easter-hint {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .easter-hint kbd {
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--text);
+    background: var(--panel-2);
+  }
+
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .inspect {
-      transform: perspective(900px) rotateX(var(--pointer-x, 0deg)) rotateY(var(--pointer-y, 0deg));
-      transition: transform 180ms ease-out;
+      transform: perspective(1000px) rotateX(var(--pointer-x, 0deg)) rotateY(var(--pointer-y, 0deg));
+      transition: transform 180ms ease-out, border-color 220ms ease;
     }
   }
   @media (max-width: 900px) {
@@ -180,9 +576,9 @@ import { profile } from '../data/profile';
     }
     .inspect {
       justify-self: start;
-      max-width: 340px;
+      max-width: 380px;
     }
   }
 </style>
 
-{/* Tilt behaviour: src/scripts/hero-tilt.ts, started from pages/index.astro. */}
+{/* Tilt & interactive inspector behaviour started from pages/index.astro. */}

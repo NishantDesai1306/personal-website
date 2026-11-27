@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createField, initCursorField, lightEdges, step } from '../src/scripts/cursor-field';
+import { applyLens, createField, initCursorField, lightEdges, step, waveDisplacement } from '../src/scripts/cursor-field';
 
 function settle(field: ReturnType<typeof createField>, pointer: { x: number; y: number } | null) {
   let frames = 0;
@@ -84,6 +84,17 @@ describe('cursor field simulation', () => {
     lightEdges(field, [{ left: 200, top: 200, right: 300, bottom: 300 }], { x: 700, y: 550 });
     expect(field.glow.every((v) => v === 0)).toBe(true);
   });
+
+  it('pulls nearby dots inward in gravity mode', () => {
+    const field = createField(400, 400);
+    const pointer = { x: 200, y: 200 };
+    for (let i = 0; i < 5; i++) step(field, pointer, true, 'gravity');
+
+    const rightDot = [...field.hx.keys()].find(
+      (i) => Math.hypot(field.hx[i] - 200, field.hy[i] - 200) < 40 && field.hx[i] > 205,
+    )!;
+    expect(field.ox[rightDot]).toBeLessThan(0); // pulled left, toward the pointer
+  });
 });
 
 describe('cursor field activation', () => {
@@ -109,12 +120,9 @@ describe('cursor field activation', () => {
     window.dispatchEvent(event);
   }
 
-  it('adds nothing until the mouse moves, then adds the decorative canvas', () => {
+  it('starts the ambient decorative canvas immediately when effects are enabled', () => {
     stubMotion(true);
     initCursorField();
-    expect(document.querySelector('.cursor-field')).toBeNull();
-
-    mouseMove();
     const canvas = document.querySelector('.cursor-field');
     expect(canvas).not.toBeNull();
     expect(canvas?.getAttribute('aria-hidden')).toBe('true');
@@ -125,5 +133,26 @@ describe('cursor field activation', () => {
     initCursorField();
     mouseMove();
     expect(document.querySelector('.cursor-field')).toBeNull();
+  });
+});
+
+describe('Caustic Lens optical math', () => {
+  it('converges rays when k > 0 (folding past the center when k > s^2) and diverges when k < 0', () => {
+    const s = 90;
+    const converge = applyLens(220, 200, { x: 200, y: 200, k: 1.65 * s * s, s });
+    expect(converge.dx).toBeLessThan(0); // pulled inward toward lens center
+    expect(converge.x).toBeLessThan(200); // crossed center — Einstein ring fold!
+
+    const diverge = applyLens(220, 200, { x: 200, y: 200, k: -1.25 * s * s, s });
+    expect(diverge.dx).toBeGreaterThan(0); // pushed outward — dark repel void
+  });
+
+  it('propagates a localized radial wave outward and decays over time', () => {
+    const nearFront = Math.abs(waveDisplacement(760 * 0.5 + 16, 0.5, 14));
+    const farAway = Math.abs(waveDisplacement(50, 0.5, 14));
+    const laterFront = Math.abs(waveDisplacement(760 * 1.5 + 16, 1.5, 14));
+    expect(nearFront).toBeGreaterThan(1);
+    expect(farAway).toBe(0);
+    expect(laterFront).toBeLessThan(nearFront);
   });
 });

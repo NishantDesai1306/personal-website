@@ -64,4 +64,21 @@ describe('console easter egg', () => {
     run('hire()');
     expect(hire).toHaveBeenCalledOnce();
   });
+
+  it('supports command history with ArrowUp/ArrowDown and Tab autocomplete', () => {
+    const { run, input } = setup();
+    run('help');
+    run('hire()');
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('hire()');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('help');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('hire()');
+
+    input.value = 'he';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('help');
+  });
 });

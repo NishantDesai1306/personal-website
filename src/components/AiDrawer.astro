@@ -1,0 +1,278 @@
+---
+import { profile } from '../data/profile';
+---
+
+<dialog class="ai-dialog" id="ai-inspector" aria-labelledby="ai-title" aria-describedby="ai-desc">
+  <header class="ai-head mono">
+    <div class="ai-title-wrap">
+      <span class="ai-dot" aria-hidden="true"></span>
+      <h2 id="ai-title">AI &amp; Agent View</h2>
+    </div>
+    <button type="button" class="ai-close" data-ai-close aria-label="Close AI Inspector">esc <span aria-hidden="true">×</span></button>
+  </header>
+
+  <p class="ai-desc" id="ai-desc">
+    This portfolio is built to be effortlessly readable by LLMs, crawlers and coding agents: full zero-JS static HTML,
+    <a href="/llms.txt">/llms.txt</a>, and Schema.org <code>ProfilePage</code> JSON-LD.
+  </p>
+
+  <div class="ai-toolbar mono">
+    <div class="ai-tabs" role="tablist" aria-label="Machine-readable formats">
+      <button type="button" role="tab" aria-selected="true" data-ai-tab="llms">llms.txt</button>
+      <button type="button" role="tab" aria-selected="false" data-ai-tab="jsonld">JSON-LD</button>
+    </div>
+    <div class="ai-actions">
+      <button type="button" class="ai-copy" data-ai-copy>Copy for AI</button>
+      <a class="ai-raw" href="/llms.txt" target="_blank" rel="noopener">raw ↗</a>
+    </div>
+  </div>
+
+  <pre class="ai-code mono" data-ai-code>Loading /llms.txt…</pre>
+
+  <footer class="ai-foot mono">
+    <span>Sources: <a href="/llms.txt">/llms.txt</a> · <a href="/sitemap.xml">/sitemap.xml</a> · <a href="/robots.txt">/robots.txt</a></span>
+    <a href={profile.resume}>resume.pdf ↓</a>
+  </footer>
+</dialog>
+
+<style>
+  .ai-dialog {
+    position: fixed;
+    inset: 0;
+    top: min(8vh, 72px);
+    bottom: auto;
+    margin: 0 auto;
+    width: min(740px, calc(100% - 32px));
+    max-width: none;
+    max-height: min(720px, calc(100dvh - min(8vh, 72px) - 24px));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--panel-solid);
+    color: var(--text);
+    box-shadow: 0 28px 90px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    overflow: hidden;
+  }
+  .ai-dialog[open] {
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+  .ai-dialog::backdrop {
+    background: rgb(4 6 10 / 0.78);
+    backdrop-filter: blur(4px);
+  }
+  .ai-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 10px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ai-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 10px var(--good);
+  }
+  h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ai-close {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .ai-close:hover {
+    color: var(--text);
+  }
+  .ai-close span {
+    margin-left: 6px;
+    font-size: 18px;
+  }
+  .ai-desc {
+    padding: 14px 22px;
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .ai-desc a {
+    color: var(--amber);
+  }
+  .ai-desc code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--tag);
+  }
+  .ai-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 22px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: rgb(255 255 255 / 0.02);
+    font-size: 12px;
+  }
+  .ai-tabs,
+  .ai-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-tabs button {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .ai-tabs button[aria-selected='true'] {
+    border-color: var(--line-strong);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  .ai-copy {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--amber);
+    background: rgb(var(--accent-rgb) / 0.14);
+    color: var(--amber);
+    cursor: pointer;
+  }
+  .ai-copy:hover {
+    background: rgb(var(--accent-rgb) / 0.24);
+  }
+  .ai-raw {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .ai-raw:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .ai-code {
+    margin: 0;
+    padding: 18px 22px;
+    overflow: auto;
+    background: #06080c;
+    color: var(--text-2);
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ai-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ai-foot a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .ai-foot a:hover {
+    color: var(--amber);
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#ai-inspector');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-ai-open-trigger]')];
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-ai-close]');
+  const tabs = [...(dialog?.querySelectorAll<HTMLButtonElement>('[data-ai-tab]') ?? [])];
+  const code = dialog?.querySelector<HTMLElement>('[data-ai-code]');
+  const copyBtn = dialog?.querySelector<HTMLButtonElement>('[data-ai-copy]');
+
+  if (dialog && code) {
+    let llmsCache: string | null = null;
+    let activeTab: 'llms' | 'jsonld' = 'llms';
+
+    const readJsonLd = () => {
+      const raw = document.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}';
+      try {
+        return JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        return raw;
+      }
+    };
+
+    const loadLlms = async () => {
+      if (llmsCache !== null) return llmsCache;
+      try {
+        const res = await fetch('/llms.txt');
+        if (!res.ok) throw new Error(String(res.status));
+        llmsCache = await res.text();
+      } catch {
+        llmsCache = 'Open /llms.txt directly to view the plain-text profile.';
+      }
+      return llmsCache;
+    };
+
+    const render = async () => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.aiTab === activeTab)));
+      if (activeTab === 'jsonld') {
+        code.textContent = readJsonLd();
+      } else {
+        code.textContent = llmsCache ?? 'Loading /llms.txt…';
+        code.textContent = await loadLlms();
+      }
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      void render();
+    };
+
+    triggers.forEach((btn) => {
+      btn.hidden = false;
+      btn.addEventListener('click', open);
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        activeTab = tab.dataset.aiTab === 'jsonld' ? 'jsonld' : 'llms';
+        void render();
+      }),
+    );
+
+    copyBtn?.addEventListener('click', async () => {
+      const text = code.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = '✓ Copied';
+        window.setTimeout(() => (copyBtn.textContent = 'Copy for AI'), 1800);
+      } catch {
+        copyBtn.textContent = 'Select & copy';
+        window.setTimeout(() => (copyBtn.textContent = 'Copy for AI'), 1800);
+      }
+    });
+
+    document.addEventListener('ai-drawer:open', open);
+  }
+</script>
